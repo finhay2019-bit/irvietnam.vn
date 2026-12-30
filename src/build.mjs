@@ -1,20 +1,21 @@
 // node src/build.mjs            -> bản nháp, có ghi chú các mục chờ xác nhận
-// node src/build.mjs --release  -> bản công bố, chỉ dựng khi mọi mục đã xác nhận
-import { writeFileSync } from 'node:fs';
+// node src/build.mjs --release  -> bản công bố trong dist/, ẩn mục chưa xác nhận
+import { writeFileSync, rmSync, cpSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as C from './content.mjs';
 
 const { company: co, services } = C;
 const release = process.argv.includes('--release');
+// Bản công bố ẩn mục chưa xác nhận; ghi vào dist/, không đụng tới bản nháp trong site/
+const domain = 'irvietnam.vn';
+const out = new URL(release ? '../dist/' : '../site/', import.meta.url);
 if (release) {
-  const missing = Object.keys(C.confirmed).filter(k => !C.confirmed[k]);
-  if (!co.email) missing.push('company.email');
-  if (!co.formEndpoint) missing.push('company.formEndpoint');
-  if (missing.length) {
-    console.error('Chưa dựng bản công bố. Còn thiếu xác nhận: ' + missing.join(', '));
-    process.exit(1);
-  }
+  rmSync(out, { recursive: true, force: true });
+  cpSync(new URL('../site/assets/', import.meta.url), new URL('assets/', out), { recursive: true });
 }
+const show = key => !release || C.confirmed[key];
+const hasForm = !release || !!co.formEndpoint;
+const built = [];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const map = (a, f) => a.map(f).join('');
 const note = (key, t) => release || C.confirmed[key] ? '' : `<span class="note">Bản nháp: ${t}</span>`;
@@ -73,8 +74,9 @@ const svcLinks = map(services, s => `<li><a href="${s.slug}.html">${esc(s.name)}
 
 function page(file, title, desc, body, active = file) {
   const cur = k => k === active ? ' aria-current="page"' : '';
-  writeFileSync(fileURLToPath(new URL(`../site/${file}.html`, import.meta.url)), `<!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  built.push(file);
+  writeFileSync(fileURLToPath(new URL(`${file}.html`, out)), `<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">${file === '404' ? '<base href="/">' : release ? `<link rel="canonical" href="https://${domain}/${file === 'index' ? '' : file + '.html'}">` : ''}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${release ? '' : '<meta name="robots" content="noindex">'}
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:locale" content="vi_VN">
 <link rel="icon" href="assets/irv_logo.png">
@@ -103,7 +105,7 @@ const cards = `<div class="svc">${map(services, s => `<a href="${s.slug}.html"><
 const journey = `<section class="band dark"><div class="in"><div class="head"><h2>Hành trình phát triển vốn</h2><p class="lead">Mỗi giai đoạn tạo nền cho giai đoạn sau. Doanh nghiệp có thể bắt đầu từ bước phù hợp với tình trạng hiện tại.</p></div>
 <ol class="steps">${C.journey.map(([a, b], i) => `<li style="--i:${i}"><b>${a}</b><span>${b}</span></li>`).join('')}</ol>
 <p class="ma"><b>M&amp;A</b><span>có thể diễn ra ở nhiều giai đoạn. Hoạt động IR được thiết kế và duy trì theo tình trạng của từng doanh nghiệp.</span></p></div></section>`;
-const kpi = `<section class="band orange"><div class="in"><div class="kpi">${map(C.stats, ([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`)}</div>${note('soLieu', 'số liệu theo hồ sơ năng lực, cần xác nhận và cập nhật.')}</div></section>`;
+const kpi = !show('soLieu') ? '' : `<section class="band orange"><div class="in"><div class="kpi">${map(C.stats, ([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`)}</div>${note('soLieu', 'số liệu theo hồ sơ năng lực, cần xác nhận và cập nhật.')}</div></section>`;
 const rows = a => `<ul class="rows">${map(a, ([h, p]) => `<li><h3>${esc(h)}</h3><p>${p}</p></li>`)}</ul>`;
 const ticks = (a, c = '') => `<ul class="ticks ${c}">${map(a, t => `<li>${esc(t)}</li>`)}</ul>`;
 
@@ -151,19 +153,29 @@ ${split('white', 'Nguyên tắc công bố', `<p class="lead">IRV tôn trọng c
 ${cta()}`);
 
 page('goc-chuyen-gia', 'Góc chuyên gia | IRV', 'Phân tích về IPO, M&A, tái cấu trúc, huy động vốn, quan hệ nhà đầu tư và quản trị công ty.', `${phead('<span>Góc chuyên gia</span>', 'Góc nhìn từ thị trường vốn', 'Kiến thức thực hành cho chủ doanh nghiệp và ban điều hành đang chuẩn bị huy động vốn, IPO hoặc M&amp;A.')}
-<section class="band white"><div class="in"><div class="head"><h2>Chuyên đề đang biên soạn</h2><p class="lead muted">Mở từng chủ đề để xem nội dung bài viết sẽ đề cập.</p></div><div>${map(C.articles, ([k, t, d]) => `<details><summary><span class="art-sum"><i>${esc(k)}</i><span>${t}</span></span></summary><p class="a">${d}</p></details>`)}</div>${note('phapLy', 'mỗi bài cần rà soát theo quy định hiện hành tại thời điểm xuất bản.')}</div></section>${cta()}`);
+<section class="band white"><div class="in"><div class="head"><h2>Chuyên đề đang biên soạn</h2><p class="lead muted">Mở từng chủ đề để xem nội dung bài viết sẽ đề cập.</p></div><div>${map(C.articles.filter(a => show('phapLy') || a[0] !== 'Niêm yết'), ([k, t, d]) => `<details><summary><span class="art-sum"><i>${esc(k)}</i><span>${t}</span></span></summary><p class="a">${d}</p></details>`)}</div>${note('phapLy', 'mỗi bài cần rà soát theo quy định hiện hành tại thời điểm xuất bản.')}</div></section>${cta()}`);
 
 page('tin-tuc', 'Tin tức & Hoạt động | IRV', 'Hoạt động công ty, hội thảo và tin tức doanh nghiệp của IRV.', `${phead('<span>Tin tức</span>', 'Tin tức &amp; Hoạt động', 'Hoạt động công ty, hội thảo và tin tức doanh nghiệp.')}
 <section class="band"><div class="in">${C.news.length ? `<ul class="rows">${map(C.news, n => `<li><p>${esc(n.date)} · ${esc(n.type)}</p><div><h2 style="font-size:1.35rem">${esc(n.title)}</h2><p>${esc(n.text)}</p></div></li>`)}</ul>`
     : `<div class="head" style="margin:0"><h2>Chưa có tin mới</h2><p class="lead">Thông tin về hoạt động công ty và hội thảo sẽ được đăng tại đây. Trong lúc chờ, bạn có thể xem các chuyên đề của IRV.</p><p><a class="more" href="goc-chuyen-gia.html">Đến Góc chuyên gia</a></p></div>`}</div></section>${cta()}`);
 
-page('lien-he', 'Liên hệ | IRV', 'Gửi yêu cầu tư vấn hoặc liên hệ văn phòng IRV tại Hà Nội.', `${phead('<span>Liên hệ</span>', 'Trao đổi với chuyên gia IRV', 'Cho chúng tôi biết doanh nghiệp đang ở đâu và muốn đạt điều gì. IRV sẽ liên hệ để sắp xếp buổi trao đổi.')}
+page('lien-he', 'Liên hệ | IRV', 'Liên hệ văn phòng IRV tại Hà Nội để trao đổi về nhu cầu tư vấn.', `${phead('<span>Liên hệ</span>', 'Trao đổi với chuyên gia IRV', `Cho chúng tôi biết doanh nghiệp đang ở đâu và muốn đạt điều gì. ${hasForm ? 'IRV sẽ liên hệ để sắp xếp buổi trao đổi.' : 'Gọi cho IRV để sắp xếp buổi trao đổi.'}`)}
 <section class="band"><div class="in split"><div class="body"><h2>Văn phòng</h2><dl class="info"><div><dt>Công ty</dt><dd>${co.name}</dd></div><div><dt>Địa chỉ</dt><dd>${co.address}</dd></div><div><dt>Điện thoại</dt><dd><a href="${tel}">${co.phone}</a></dd></div>${co.email ? `<div><dt>Email</dt><dd><a href="mailto:${co.email}">${co.email}</a></dd></div>` : ''}<div><dt>Website</dt><dd>${co.web}</dd></div></dl>${note('lienHe', 'xác nhận địa chỉ, điện thoại, đầu mối và bổ sung email chính thức.')}</div>
-<form id="lead" data-phone="${co.phone}" data-endpoint="${esc(co.formEndpoint)}"><h2 class="full">Yêu cầu tư vấn</h2>
+${hasForm ? `<form id="lead" data-phone="${co.phone}" data-endpoint="${esc(co.formEndpoint)}"><h2 class="full">Yêu cầu tư vấn</h2>
 <label>Họ và tên<input id="f-ten" name="ten" autocomplete="name" required></label><label>Doanh nghiệp<input id="f-dn" name="doanhnghiep" autocomplete="organization" required></label>
 <label>Điện thoại<input id="f-dt" name="dienthoai" type="tel" autocomplete="tel" required></label><label>Email<input id="f-em" name="email" type="email" autocomplete="email" required></label>
 <label class="full">Dịch vụ quan tâm<select id="f-dv" name="dichvu"><option value="">Chưa xác định, cần tư vấn thêm</option>${map(services, s => `<option value="${s.slug}">${esc(s.name)}</option>`)}</select></label>
 <label class="full">Nhu cầu của doanh nghiệp<textarea id="f-nc" name="nhucau" placeholder="Mục tiêu, thời gian dự kiến. Vui lòng không gửi thông tin mật tại đây."></textarea></label>
 <label class="full check"><input id="f-ok" type="checkbox" name="dongy" value="co" required><span>Tôi đồng ý để IRV sử dụng thông tin trên nhằm liên hệ về yêu cầu tư vấn này.</span></label>
-<div class="full"><button class="btn">Gửi yêu cầu</button></div><p id="status" class="full" role="status"></p></form></div></section>`);
-console.log('Đã dựng website vào thư mục site/' + (release ? ' (bản công bố)' : ' (bản nháp)'));
+<div class="full"><button class="btn">Gửi yêu cầu</button></div><p id="status" class="full" role="status"></p></form>` : `<div class="body"><h2>Nên chuẩn bị gì cho buổi trao đổi?</h2>${ticks(['Mục tiêu và thời gian dự kiến của doanh nghiệp.', 'Tình hình tài chính và cơ cấu sở hữu ở mức tổng quan.', 'Những vấn đề đang vướng mắc hoặc cần ưu tiên.'])}<p><a class="btn" href="${tel}">Gọi ${co.phone}</a></p></div>`}</div></section>`);
+if (release) {
+  page('404', 'Không tìm thấy trang | IRV', 'Trang không tồn tại.', `${phead('<span>404</span>', 'Không tìm thấy trang', 'Địa chỉ này không tồn tại hoặc đã được thay đổi.')}<section class="band"><div class="in"><a class="btn" href="index.html">Về trang chủ</a></div></section>`);
+  const put = (n, t) => writeFileSync(new URL(n, out), t);
+  put('CNAME', domain + '\n');
+  put('.nojekyll', '');
+  put('robots.txt', `User-agent: *\nAllow: /\nSitemap: https://${domain}/sitemap.xml\n`);
+  put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${map(built.filter(b => b !== '404'), b => `<url><loc>https://${domain}/${b === 'index' ? '' : b + '.html'}</loc></url>`)}</urlset>\n`);
+  const hidden = Object.keys(C.confirmed).filter(k => !C.confirmed[k]);
+  if (hidden.length) console.log('Mục chưa xác nhận: ' + hidden.join(', '));
+}
+console.log(release ? 'Đã dựng bản công bố vào dist/' : 'Đã dựng bản nháp vào site/');

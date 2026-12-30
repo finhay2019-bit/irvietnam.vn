@@ -1,6 +1,6 @@
 // TOÀN BỘ NỘI DUNG WEBSITE. Sửa ở đây rồi chạy: node src/build.mjs
 
-// Đổi thành true khi mục đó đã được xác nhận. Bản --release chỉ dựng được khi tất cả là true.
+// Đổi thành true khi mục đó đã được xác nhận. Bản --release ẩn số liệu khi soLieu còn false.
 export const confirmed = {
   soLieu: false,      // 10+ / 70+ / 40+ / 20+
   lienHe: false,      // địa chỉ, điện thoại, email, đầu mối
