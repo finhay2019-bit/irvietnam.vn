@@ -1,8 +1,9 @@
 // node src/build.mjs            -> bản nháp, có ghi chú các mục chờ xác nhận
 // node src/build.mjs --release  -> bản công bố trong dist/, ẩn mục chưa xác nhận
-import { writeFileSync, rmSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, cpSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as C from './content.mjs';
+import { posts } from './posts.mjs';
 
 const { company: co, services } = C;
 const release = process.argv.includes('--release');
@@ -70,32 +71,46 @@ ${post}</svg>`;
 
 /* ---------- Khung trang ---------- */
 const menu = [['ve-irv', 'Về IRV'], ['dich-vu', 'Dịch vụ'], ['du-an', 'Dự án'], ['goc-chuyen-gia', 'Góc chuyên gia'], ['tin-tuc', 'Tin tức']];
-const svcLinks = map(services, s => `<li><a href="${s.slug}.html">${esc(s.name)}</a></li>`);
 
-function page(file, title, desc, body, active = file) {
+// Chữ trên khung trang theo ngôn ngữ. Trang tiếng Anh: bài viết và contact.html
+const intl = '+84 ' + co.phone.replace(/\D/g, '').slice(1).replace(/(\d{2})(\d{3})(\d{4})/, '$1 $2 $3');
+const T = {
+  vi: { locale: 'vi_VN', skip: 'Đến nội dung chính', home: 'IRV, trang chủ', nav: 'Menu chính', menu, svc: services.map(s => s.name), svcHead: 'Dịch vụ', contact: ['lien-he', 'Liên hệ'], address: co.address, phone: co.phone, own: 'IR Việt Nam',
+    fine: 'Nội dung trên website nhằm giới thiệu dịch vụ và cung cấp thông tin chung, không phải khuyến nghị đầu tư, lời chào bán chứng khoán hay cam kết về kết quả giao dịch.' },
+  en: { locale: 'en_US', skip: 'Skip to main content', home: 'IRV, home', nav: 'Main menu', menu: [['ve-irv', 'About IRV'], ['dich-vu', 'Services'], ['du-an', 'Projects'], ['goc-chuyen-gia', 'Insights'], ['tin-tuc', 'News']],
+    svc: ['Corporate restructuring', 'IPO & Listing', 'Capital raising', 'Mergers & Acquisitions (M&A)', 'Investor Relations (IR)'], svcHead: 'Services', contact: ['contact', 'Contact'], address: co.addressEn, phone: intl, own: 'IR Vietnam',
+    fine: 'This website introduces our services and provides general information. It is not an investment recommendation, an offer of securities or a commitment to any transaction outcome.' },
+};
+
+// o: { lang, alt: { vi, en } (hai bản ngôn ngữ), css (thêm article.css), date (trang là bài viết) }
+function page(file, title, desc, body, active = file, o = {}) {
+  const lang = o.lang || 'vi', t = T[lang], url = `https://${domain}/${file === 'index' ? '' : file + '.html'}`;
+  const svcLinks = map(services, (s, i) => `<li><a href="${s.slug}.html">${esc(t.svc[i])}</a></li>`);
+  const head = title.replace(/ \| IRV$/, '');
+  const ld = o.date ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: head, description: desc, datePublished: o.date, inLanguage: lang, mainEntityOfPage: url, publisher: { '@type': 'Organization', name: 'IR Việt Nam (IRV)', url: `https://${domain}/`, logo: `https://${domain}/assets/irv_logo.png` } }).replace(/</g, '\\u003c')}</script>` : '';
   const cur = k => k === active ? ' aria-current="page"' : '';
   built.push(file);
   writeFileSync(fileURLToPath(new URL(`${file}.html`, out)), `<!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8">${file === '404' ? '<base href="/">' : release ? `<link rel="canonical" href="https://${domain}/${file === 'index' ? '' : file + '.html'}">` : ''}<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${lang}"><head><meta charset="utf-8">${file === '404' ? '<base href="/">' : release ? `<link rel="canonical" href="${url}">` : ''}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${release ? '' : '<meta name="robots" content="noindex">'}
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:locale" content="vi_VN">
+${o.alt ? map(['vi', 'en'], l => `<link rel="alternate" hreflang="${l}" href="https://${domain}/${o.alt[l]}.html">`) : ''}${o.date ? `<meta property="og:type" content="article"><meta property="og:url" content="${url}">` : ''}<meta property="og:title" content="${esc(o.date ? head : title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:locale" content="${t.locale}">
 <link rel="icon" href="assets/irv_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css"></head><body>
-<a class="skip" href="#main">Đến nội dung chính</a>
+<link rel="stylesheet" href="assets/style.css">${o.css ? '<link rel="stylesheet" href="assets/article.css">' : ''}${ld}</head><body>
+<a class="skip" href="#main">${t.skip}</a>
 ${release ? '' : '<div class="draftbar">Bản nháp nội bộ: các mục có khung nét đứt cần xác nhận trước khi công bố</div>'}
-<header class="top"><div class="bar"><a class="brand" href="index.html"><img src="assets/irv_logo.png" width="60" height="56" alt="IRV, trang chủ"></a>
+<header class="top"><div class="bar"><a class="brand" href="index.html"><img src="assets/irv_logo.png" width="60" height="56" alt="${t.home}"></a>
 <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav class="main" id="nav" aria-label="Menu chính"><ul>${map(menu, ([k, t]) => k === 'dich-vu'
-    ? `<li class="has"><a href="dich-vu.html"${cur(k)}>${t}</a><ul class="sub">${svcLinks}</ul></li>`
-    : `<li><a href="${k}.html"${cur(k)}>${t}</a></li>`)}<li><a class="cta" href="lien-he.html"${cur('lien-he')}>Liên hệ</a></li></ul></nav></div></header>
+<nav class="main" id="nav" aria-label="${t.nav}"><ul>${map(t.menu, ([k, n]) => k === 'dich-vu'
+    ? `<li class="has"><a href="dich-vu.html"${cur(k)}>${n}</a><ul class="sub">${svcLinks}</ul></li>`
+    : `<li><a href="${k}.html"${cur(k)}>${n}</a></li>`)}<li><a class="cta" href="${t.contact[0]}.html"${cur(t.contact[0])}>${t.contact[1]}</a></li></ul></nav></div></header>
 <main id="main">${body}</main>
-<footer><div class="in"><div class="g"><div><img src="assets/irv_logo_white.png" alt="IRV" width="99" height="92"><p><b>${co.name}</b></p><p>${co.address}</p>
-<p><a href="${tel}">${co.phone}</a>${co.email ? ` · <a href="mailto:${co.email}">${co.email}</a>` : ''} · ${co.web}</p></div>
-<div><h2>Dịch vụ</h2><ul>${svcLinks}</ul></div>
-<div><h2>IRV</h2><ul>${map([...menu.filter(m => m[0] !== 'dich-vu'), ['lien-he', 'Liên hệ']], ([k, t]) => `<li><a href="${k}.html">${t}</a></li>`)}</ul></div></div>
-<div class="fine"><p>Nội dung trên website nhằm giới thiệu dịch vụ và cung cấp thông tin chung, không phải khuyến nghị đầu tư, lời chào bán chứng khoán hay cam kết về kết quả giao dịch.</p><p>© ${new Date().getFullYear()} IR Việt Nam</p></div></div></footer>
+<footer><div class="in"><div class="g"><div><img src="assets/irv_logo_white.png" alt="IRV" width="99" height="92"><p><b>${co.name}</b></p><p>${t.address}</p>
+<p><a href="${tel}">${t.phone}</a> · ${co.web}</p></div>
+<div><h2>${t.svcHead}</h2><ul>${svcLinks}</ul></div>
+<div><h2>IRV</h2><ul>${map([...t.menu.filter(m => m[0] !== 'dich-vu'), t.contact], ([k, n]) => `<li><a href="${k}.html">${n}</a></li>`)}</ul></div></div>
+<div class="fine"><p>${t.fine}</p><p>© ${new Date().getFullYear()} ${t.own}</p></div></div></footer>
 <script src="assets/main.js"></script></body></html>`);
 }
 const phead = (crumb, h1, p, pic = '', en = '') => `<section class="phead"><div class="in"><div class="txt"><nav class="crumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a><span>/</span>${crumb}</nav><h1>${h1}</h1>${en ? `<p class="en" lang="en">${en}</p>` : ''}<p class="lead">${p}</p></div>${pic ? `<div class="pic">${pic}</div>` : ''}</div></section>`;
@@ -107,6 +122,9 @@ const journey = `<section class="band dark"><div class="in"><div class="head"><h
 <p class="ma"><b>M&amp;A</b><span>có thể diễn ra ở nhiều giai đoạn. Hoạt động IR được thiết kế và duy trì theo tình trạng của từng doanh nghiệp.</span></p></div></section>`;
 const kpi = !show('soLieu') ? '' : `<section class="band orange"><div class="in"><div class="kpi">${map(C.stats, ([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`)}</div>${note('soLieu', 'số liệu theo hồ sơ năng lực, cần xác nhận và cập nhật.')}</div></section>`;
 const rows = a => `<ul class="rows">${map(a, ([h, p]) => `<li><h3>${esc(h)}</h3><p>${p}</p></li>`)}</ul>`;
+const fmtDate = (d, lang) => new Date(d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN', { timeZone: 'UTC', day: 'numeric', month: lang === 'en' ? 'long' : 'numeric', year: 'numeric' });
+const time = (d, lang) => `<time datetime="${d}">${fmtDate(d, lang)}</time>`;
+const postList = (a, en = false) => `<ul class="rows posts">${map(a, p => `<li><div class="d"><span>${esc(p.vi.topic)}</span> · ${time(p.date, 'vi')}</div><div class="t"><a href="${p.vi.slug}.html">${esc(p.vi.title)}</a>${en ? `<p><a href="${p.en.slug}.html" hreflang="en" lang="en" style="font-weight:400;font-size:.97rem">English: ${esc(p.en.title)}</a></p>` : ''}</div></li>`)}</ul>`;
 const ticks = (a, c = '') => `<ul class="ticks ${c}">${map(a, t => `<li>${esc(t)}</li>`)}</ul>`;
 
 /* ---------- Trang chủ ---------- */
@@ -118,8 +136,8 @@ ${split('white', 'Giải pháp chuyên sâu – Đồng hành dài hạn', `<p c
 ${journey}${kpi}
 ${split('white', 'Năng lực và kinh nghiệm', `<p class="lead">Mỗi dự án được xem xét đồng thời trên bốn mặt: tài chính, pháp lý, quản trị và thị trường vốn.</p>${rows(C.reasons)}`)}
 <section class="band"><div class="in"><div class="head"><h2>Giá trị được thể hiện qua từng dự án</h2><p class="lead muted">Kinh nghiệm triển khai của IRV trải rộng trên bốn nhóm công việc.</p></div><div class="cols2">${map(C.projectGroups, ([h, p]) => `<div><h3>${esc(h)}</h3><p class="muted">${p}</p></div>`)}</div><p style="margin-top:20px"><a class="more" href="du-an.html">Xem trang dự án</a></p></div></section>
-${split('white', 'Góc nhìn từ thị trường vốn', `${rows([1, 4, 6].map(i => [C.articles[i][1], C.articles[i][2]]))}<p><a class="more" href="goc-chuyen-gia.html">Xem tất cả chủ đề</a></p>`)}
-${cta()}`);
+${split('white', 'Góc nhìn từ thị trường vốn', `${postList(posts.slice(0, 3))}<p><a class="more" href="goc-chuyen-gia.html">Xem tất cả bài viết</a></p>`)}
+${cta()}`, 'index', { css: true });
 
 /* ---------- Dịch vụ ---------- */
 page('dich-vu', 'Dịch vụ tư vấn | IRV', 'Năm nhóm dịch vụ tư vấn tài chính doanh nghiệp của IRV.', `${phead('<span>Dịch vụ</span>', 'Dịch vụ tư vấn tài chính doanh nghiệp', 'Từ tái cấu trúc, huy động vốn, M&amp;A, IPO đến quan hệ nhà đầu tư.')}<section class="band"><div class="in">${cards}</div></section>${journey}${cta()}`);
@@ -153,21 +171,34 @@ ${split('white', 'Nguyên tắc công bố', `<p class="lead">IRV tôn trọng c
 ${cta()}`);
 
 page('goc-chuyen-gia', 'Góc chuyên gia | IRV', 'Phân tích về IPO, M&A, tái cấu trúc, huy động vốn, quan hệ nhà đầu tư và quản trị công ty.', `${phead('<span>Góc chuyên gia</span>', 'Góc nhìn từ thị trường vốn', 'Kiến thức thực hành cho chủ doanh nghiệp và ban điều hành đang chuẩn bị huy động vốn, IPO hoặc M&amp;A.')}
-<section class="band white"><div class="in"><div class="head"><h2>Chuyên đề đang biên soạn</h2><p class="lead muted">Mở từng chủ đề để xem nội dung bài viết sẽ đề cập.</p></div><div>${map(C.articles.filter(a => show('phapLy') || a[0] !== 'Niêm yết'), ([k, t, d]) => `<details><summary><span class="art-sum"><i>${esc(k)}</i><span>${t}</span></span></summary><p class="a">${d}</p></details>`)}</div>${note('phapLy', 'mỗi bài cần rà soát theo quy định hiện hành tại thời điểm xuất bản.')}</div></section>${cta()}`);
+<section class="band white"><div class="in"><div class="head"><h2>Bài viết mới</h2></div>${postList(posts, true)}</div></section>
+<section class="band"><div class="in"><div class="head"><h2>Chuyên đề đang biên soạn</h2><p class="lead muted">Mở từng chủ đề để xem nội dung bài viết sẽ đề cập.</p></div><div>${map(C.articles.filter(a => show('phapLy') || a[0] !== 'Niêm yết'), ([k, t, d]) => `<details><summary><span class="art-sum"><i>${esc(k)}</i><span>${t}</span></span></summary><p class="a">${d}</p></details>`)}</div>${note('phapLy', 'mỗi bài cần rà soát theo quy định hiện hành tại thời điểm xuất bản.')}</div></section>${cta()}`, 'goc-chuyen-gia', { css: true });
+
+for (const p of posts) for (const lang of ['vi', 'en']) {
+  const a = p[lang], en = lang === 'en', other = p[en ? 'vi' : 'en'].slug;
+  const text = readFileSync(new URL(`posts/${a.slug}.html`, import.meta.url), 'utf8');
+  page(a.slug, `${a.title} | IRV`, a.desc, `<section class="phead post"><div class="in"><div class="txt"><nav class="crumb" aria-label="${en ? 'Breadcrumb' : 'Đường dẫn'}"><a href="index.html">${en ? 'Home' : 'Trang chủ'}</a><span>/</span><a href="goc-chuyen-gia.html">${en ? 'Insights' : 'Góc chuyên gia'}</a></nav><h1>${esc(a.title)}</h1><p class="lead">${a.lead}</p><p class="meta"><span>${esc(a.topic)}</span>${time(p.date, lang)}<a href="${other}.html" hreflang="${en ? 'vi' : 'en'}" lang="${en ? 'vi' : 'en'}">${en ? 'Đọc bản tiếng Việt' : 'Read in English'}</a></p></div></div></section>
+<section class="band white"><div class="in"><article class="article">
+${text}</article></div></section>
+<section class="band dark cta-band"><div class="in"><div class="t"><h2>${esc(a.ctaTitle)}</h2><p class="lead">${esc(a.ctaText)}</p></div><a class="btn" href="${T[lang].contact[0]}.html">${en ? 'Talk to an IRV adviser' : 'Đặt lịch trao đổi với chuyên gia'}</a></div></section>`, 'goc-chuyen-gia', { lang, alt: { vi: p.vi.slug, en: p.en.slug }, css: true, date: p.date });
+}
 
 page('tin-tuc', 'Tin tức & Hoạt động | IRV', 'Hoạt động công ty, hội thảo và tin tức doanh nghiệp của IRV.', `${phead('<span>Tin tức</span>', 'Tin tức &amp; Hoạt động', 'Hoạt động công ty, hội thảo và tin tức doanh nghiệp.')}
 <section class="band"><div class="in">${C.news.length ? `<ul class="rows">${map(C.news, n => `<li><p>${esc(n.date)} · ${esc(n.type)}</p><div><h2 style="font-size:1.35rem">${esc(n.title)}</h2><p>${esc(n.text)}</p></div></li>`)}</ul>`
     : `<div class="head" style="margin:0"><h2>Chưa có tin mới</h2><p class="lead">Thông tin về hoạt động công ty và hội thảo sẽ được đăng tại đây. Trong lúc chờ, bạn có thể xem các chuyên đề của IRV.</p><p><a class="more" href="goc-chuyen-gia.html">Đến Góc chuyên gia</a></p></div>`}</div></section>${cta()}`);
 
-page('lien-he', 'Liên hệ | IRV', 'Liên hệ văn phòng IRV tại Hà Nội để trao đổi về nhu cầu tư vấn.', `${phead('<span>Liên hệ</span>', 'Trao đổi với chuyên gia IRV', `Cho chúng tôi biết doanh nghiệp đang ở đâu và muốn đạt điều gì. ${hasForm ? 'IRV sẽ liên hệ để sắp xếp buổi trao đổi.' : 'Gọi cho IRV để sắp xếp buổi trao đổi.'}`)}
-<section class="band"><div class="in split"><div class="body"><h2>Văn phòng</h2><dl class="info"><div><dt>Công ty</dt><dd>${co.name}</dd></div><div><dt>Địa chỉ</dt><dd>${co.address}</dd></div><div><dt>Điện thoại</dt><dd><a href="${tel}">${co.phone}</a></dd></div>${co.email ? `<div><dt>Email</dt><dd><a href="mailto:${co.email}">${co.email}</a></dd></div>` : ''}<div><dt>Website</dt><dd>${co.web}</dd></div></dl>${note('lienHe', 'xác nhận địa chỉ, điện thoại, đầu mối và bổ sung email chính thức.')}</div>
+page('lien-he', 'Liên hệ | IRV', 'Liên hệ văn phòng IRV tại Hà Nội để trao đổi về nhu cầu tư vấn.', `${phead('<span>Liên hệ</span>', 'Trao đổi với chuyên gia IRV', `Cho chúng tôi biết doanh nghiệp đang ở đâu và muốn đạt điều gì. ${hasForm ? 'IRV sẽ liên hệ để sắp xếp buổi trao đổi.' : co.email ? 'Gọi điện hoặc gửi email cho IRV để sắp xếp buổi trao đổi.' : 'Gọi cho IRV để sắp xếp buổi trao đổi.'} <a href="contact.html" hreflang="en" lang="en">Read in English</a>`)}
+<section class="band"><div class="in split"><div class="body"><h2>Văn phòng</h2><dl class="info"><div><dt>Công ty</dt><dd>${co.name}</dd></div><div><dt>Địa chỉ</dt><dd>${co.address}</dd></div><div><dt>Điện thoại</dt><dd><a href="${tel}">${co.phone}</a></dd></div>${co.email ? `<div><dt>Email</dt><dd><a href="mailto:${co.email}">${co.email}</a></dd></div>` : ''}<div><dt>Website</dt><dd>${co.web}</dd></div></dl>${note('lienHe', 'xác nhận địa chỉ, điện thoại và đầu mối.')}</div>
 ${hasForm ? `<form id="lead" data-phone="${co.phone}" data-endpoint="${esc(co.formEndpoint)}"><h2 class="full">Yêu cầu tư vấn</h2>
 <label>Họ và tên<input id="f-ten" name="ten" autocomplete="name" required></label><label>Doanh nghiệp<input id="f-dn" name="doanhnghiep" autocomplete="organization" required></label>
 <label>Điện thoại<input id="f-dt" name="dienthoai" type="tel" autocomplete="tel" required></label><label>Email<input id="f-em" name="email" type="email" autocomplete="email" required></label>
 <label class="full">Dịch vụ quan tâm<select id="f-dv" name="dichvu"><option value="">Chưa xác định, cần tư vấn thêm</option>${map(services, s => `<option value="${s.slug}">${esc(s.name)}</option>`)}</select></label>
 <label class="full">Nhu cầu của doanh nghiệp<textarea id="f-nc" name="nhucau" placeholder="Mục tiêu, thời gian dự kiến. Vui lòng không gửi thông tin mật tại đây."></textarea></label>
 <label class="full check"><input id="f-ok" type="checkbox" name="dongy" value="co" required><span>Tôi đồng ý để IRV sử dụng thông tin trên nhằm liên hệ về yêu cầu tư vấn này.</span></label>
-<div class="full"><button class="btn">Gửi yêu cầu</button></div><p id="status" class="full" role="status"></p></form>` : `<div class="body"><h2>Nên chuẩn bị gì cho buổi trao đổi?</h2>${ticks(['Mục tiêu và thời gian dự kiến của doanh nghiệp.', 'Tình hình tài chính và cơ cấu sở hữu ở mức tổng quan.', 'Những vấn đề đang vướng mắc hoặc cần ưu tiên.'])}<p><a class="btn" href="${tel}">Gọi ${co.phone}</a></p></div>`}</div></section>`);
+<div class="full"><button class="btn">Gửi yêu cầu</button></div><p id="status" class="full" role="status"></p></form>` : `<div class="body"><h2>Nên chuẩn bị gì cho buổi trao đổi?</h2>${ticks(['Mục tiêu và thời gian dự kiến của doanh nghiệp.', 'Tình hình tài chính và cơ cấu sở hữu ở mức tổng quan.', 'Những vấn đề đang vướng mắc hoặc cần ưu tiên.'])}<p class="btns"><a class="btn" href="${tel}">Gọi ${co.phone}</a>${co.email ? `<a class="btn line" href="mailto:${co.email}">Gửi email cho IRV</a>` : ''}</p></div>`}</div></section>`, 'lien-he', { alt: { vi: 'lien-he', en: 'contact' } });
+page('contact', 'Contact | IRV', 'Contact IRV in Hanoi about IPO and listing, restructuring, capital raising, M&A or investor relations in Vietnam.', `<section class="phead"><div class="in"><div class="txt"><nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Contact</span></nav><h1>Talk to an IRV adviser</h1><p class="lead">Tell us where your company stands and what you want to achieve. Call or email IRV to arrange a meeting. <a href="lien-he.html" hreflang="vi" lang="vi">Đọc bản tiếng Việt</a></p></div></div></section>
+<section class="band"><div class="in split"><div class="body"><h2>Office</h2><dl class="info"><div><dt>Company</dt><dd lang="vi">${co.name}</dd></div><div><dt>Address</dt><dd>${co.addressEn}</dd></div><div><dt>Phone</dt><dd><a href="${tel}">${intl}</a></dd></div>${co.email ? `<div><dt>Email</dt><dd><a href="mailto:${co.email}">${co.email}</a></dd></div>` : ''}<div><dt>Website</dt><dd>${co.web}</dd></div></dl></div>
+<div class="body"><h2>What to prepare for the meeting</h2>${ticks(['Your company’s goals and expected timing.', 'An overview of your finances and ownership structure.', 'Issues you are facing or want to prioritise.'])}<p class="btns"><a class="btn" href="${tel}">Call ${intl}</a>${co.email ? `<a class="btn line" href="mailto:${co.email}">Email IRV</a>` : ''}</p></div></div></section>`, 'contact', { lang: 'en', alt: { vi: 'lien-he', en: 'contact' } });
 if (release) {
   page('404', 'Không tìm thấy trang | IRV', 'Trang không tồn tại.', `${phead('<span>404</span>', 'Không tìm thấy trang', 'Địa chỉ này không tồn tại hoặc đã được thay đổi.')}<section class="band"><div class="in"><a class="btn" href="index.html">Về trang chủ</a></div></section>`);
   const put = (n, t) => writeFileSync(new URL(n, out), t);

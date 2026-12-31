@@ -3,7 +3,7 @@
   const setMenu = open => {
     nav.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open);
-    btn.textContent = open ? 'Đóng' : 'Menu';
+    btn.textContent = open ? (document.documentElement.lang === 'en' ? 'Close' : 'Đóng') : 'Menu';
   };
   btn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
   document.addEventListener('keydown', e => {

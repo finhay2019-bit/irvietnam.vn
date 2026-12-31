@@ -1,0 +1,31 @@
+/* Bài viết trên Góc chuyên gia. Dùng kèm style.css, không thay đổi style.css. */
+.phead .meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.92rem;font-weight:500}
+.phead.post h1{font-size:clamp(1.9rem,3.6vw,2.9rem);max-width:24ch}
+.phead.post .in{grid-template-columns:minmax(0,1fr)}
+.article{max-width:760px}
+.article>*+*{margin-top:18px}
+.article h2{font-size:clamp(1.4rem,2.2vw,1.8rem);line-height:1.25;margin-top:48px}
+.article>:first-child{margin-top:0}
+.article h3{margin-top:32px}
+.article h2+*,.article h3+*{margin-top:12px}
+.article a{color:var(--rust);text-underline-offset:3px;overflow-wrap:anywhere}
+.article ul,.article ol{padding-left:24px;display:grid;gap:8px}
+.article ul{list-style:disc}
+.article ol{list-style:decimal}
+.article li::marker{color:var(--rust);font-weight:600}
+.article .tbl{overflow-x:auto}
+.article table{width:100%;border-collapse:collapse;font-size:.97rem;line-height:1.5}
+.article th,.article td{text-align:left;vertical-align:top;padding:13px 16px 13px 0;border-bottom:1px solid var(--line)}
+.article th{border-bottom:3px solid var(--orange);font-weight:600}
+.article .legal{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:.92rem;color:var(--muted)}
+.posts a{font-weight:600;font-size:1.06rem;text-underline-offset:4px}
+.posts a:hover{color:var(--rust)}
+.posts .t{display:grid;gap:6px}
+.posts .d{color:var(--rust);font-weight:500;font-size:.95rem}
+@media(max-width:600px){
+  .article table,.article tbody,.article tr,.article td{display:block}
+  .article thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .article tr{padding:14px 0;border-bottom:1px solid var(--line)}
+  .article td{border:0;padding:3px 0}
+  .article td:first-child{font-weight:600}
+}

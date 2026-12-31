@@ -13,8 +13,9 @@ export const company = {
   name: 'Công ty Cổ phần Tư vấn và Đầu tư IR Việt Nam',
   phone: '091.21.54.176',
   address: 'Tầng 3, Tòa nhà Savina, Số 1 Đinh Lễ, Hoàn Kiếm, Hà Nội',
+  addressEn: '3rd floor, Savina Building, 1 Dinh Le, Hoan Kiem, Hanoi, Vietnam',
   web: 'www.irvietnam.vn',
-  email: '',          // điền email tiếp nhận khách hàng khi đã xác nhận
+  email: 'van.vu@irvietnam.vn', // hiện ở trang Liên hệ (Việt, Anh)
   formEndpoint: '',   // URL nhận biểu mẫu (POST), để trống thì biểu mẫu báo chưa gửi được
 };
 
@@ -219,13 +220,11 @@ export const team = [];
 // Thêm tin: { date:'31/01/2027', type:'Hội thảo', title:'', text:'' }
 export const news = [];
 
+// Chuyên đề đang biên soạn. Bài đã đăng nằm ở posts.mjs
 export const articles = [
-  ['Tái cấu trúc', '7 vấn đề doanh nghiệp cần xử lý trước khi tiếp cận thị trường vốn', 'Danh mục tự kiểm tra về sở hữu, sổ sách, thuế, pháp lý và quản trị trước khi gặp nhà đầu tư.'],
-  ['IPO', 'Doanh nghiệp cần chuẩn bị gì trước khi IPO?', 'Các nhóm việc về báo cáo tài chính, cơ cấu cổ đông, bộ máy quản trị và câu chuyện tăng trưởng.'],
   ['Niêm yết', 'UPCoM, HNX, HOSE: Doanh nghiệp nên lựa chọn lộ trình nào?', 'So sánh các lộ trình theo mức độ sẵn sàng, thời gian và nghĩa vụ sau khi lên sàn.'],
   ['Huy động vốn', 'Phát hành riêng lẻ hay tìm kiếm nhà đầu tư chiến lược?', 'Khác biệt về quy mô vốn, quyền tham gia quản trị và giá trị cộng thêm ngoài tiền.'],
   ['M&A', '5 bước chuẩn bị trước khi bán cổ phần chi phối doanh nghiệp', 'Từ mục tiêu của chủ sở hữu, định giá, hồ sơ đến lựa chọn đối tác và đàm phán.'],
   ['Định giá', 'Những phương pháp định giá doanh nghiệp phổ biến trong M&A', 'Khi nào dùng dòng tiền chiết khấu, so sánh thị trường hay giá trị tài sản, và cách đọc kết quả.'],
   ['Quan hệ nhà đầu tư', 'Làm thế nào để xây dựng Equity Story hấp dẫn?', 'Cách nối mô hình kinh doanh, lợi thế và số liệu thành một luận điểm đầu tư nhất quán.'],
-  ['Quản trị công ty', 'Những yêu cầu quan trọng về công bố thông tin của công ty đại chúng', 'Tổng quan nghĩa vụ định kỳ, bất thường và cách tổ chức quy trình nội bộ.'],
 ];
