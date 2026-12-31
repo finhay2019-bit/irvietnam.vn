@@ -1,0 +1,88 @@
+// BÀI VIẾT GÓC CHUYÊN GIA. Bài đứng trước hiện trước. Nội dung bài nằm ở src/posts/<slug>.html
+// lead viết bằng HTML (được chèn liên kết). Thêm bài: thêm một mục dưới đây, tạo hai tệp nội dung (Việt, Anh), rồi chạy node src/build.mjs
+export const posts = [
+  {
+    date: '2026-12-31',
+    vi: {
+      slug: 'chuan-bi-truoc-ipo',
+      topic: 'IPO',
+      title: 'Doanh nghiệp cần chuẩn bị gì trước khi IPO?',
+      desc: 'Điều kiện IPO theo Luật Chứng khoán, ngưỡng 15% hoặc 10% theo quy mô vốn, thay đổi từ 1/3/2027 và những việc doanh nghiệp nên chuẩn bị trước.',
+      lead: 'Việc chuẩn bị IPO bắt đầu ít nhất hai năm trước ngày nộp hồ sơ. Luật Chứng khoán yêu cầu doanh nghiệp có lãi trong hai năm liên tục liền trước năm đăng ký chào bán và không có lỗ lũy kế. Kết quả kinh doanh năm nay vì thế có thể quyết định doanh nghiệp được IPO vào năm nào.',
+      ctaTitle: 'Doanh nghiệp muốn biết mình đang cách IPO bao xa?',
+      ctaText: 'Đặt lịch trao đổi với IRV về đánh giá mức độ sẵn sàng.',
+    },
+    en: {
+      slug: 'ipo-readiness-vietnam',
+      topic: 'IPO',
+      title: 'What should a company prepare before an IPO in Vietnam?',
+      desc: 'IPO conditions under Vietnam’s Securities Law, the 15% or 10% threshold by company size, what changes on 1 March 2027 and what to prepare first.',
+      lead: 'IPO preparation starts at least two years before the filing date. Vietnam’s Securities Law requires a company to be profitable for the two consecutive years before the year it registers its offering, with no accumulated losses. This year’s results may therefore decide which year you can go public.',
+      ctaTitle: 'Want to know how far your company is from an IPO?',
+      ctaText: 'Talk to IRV about a readiness assessment.',
+    },
+  },
+  {
+    date: '2026-12-31',
+    vi: {
+      slug: 'doanh-nghiep-fdi-niem-yet',
+      topic: 'Doanh nghiệp FDI',
+      title: 'Doanh nghiệp FDI muốn niêm yết tại Việt Nam: rà soát cam kết đầu tư trước tiên',
+      desc: 'Vì sao doanh nghiệp FDI muốn niêm yết tại Việt Nam nên rà soát các cam kết đầu tư trước khi lập hồ sơ chứng khoán, và bốn việc cần làm.',
+      lead: 'Quy định chứng khoán không đặt thêm điều kiện riêng cho doanh nghiệp có vốn đầu tư nước ngoài (FDI). Dù vậy, chỉ 10 doanh nghiệp FDI đang có mặt trên thị trường, trong gần 1.600 công ty niêm yết và đăng ký giao dịch (<a target="_blank" rel="noopener" href="https://vir.com.vn/fdi-listing-hurdles-lie-beyond-securities-law-157597.html">VIR, 28/7/2026</a>).',
+      ctaTitle: 'Doanh nghiệp đang cân nhắc niêm yết tại Việt Nam?',
+      ctaText: 'Đặt lịch trao đổi với IRV về các cam kết đầu tư cần rà soát.',
+    },
+    en: {
+      slug: 'fdi-listing-vietnam',
+      topic: 'FDI companies',
+      title: 'Listing a foreign-invested company in Vietnam: start with your investment commitments',
+      desc: 'Why foreign-invested companies planning to list in Vietnam should review their investment commitments before the securities filing, in four steps.',
+      lead: 'Vietnam’s securities rules set no additional conditions for foreign-invested enterprises (FIEs). Yet only 10 FIEs are on the market today, among nearly 1,600 listed and registered companies (<a target="_blank" rel="noopener" href="https://vir.com.vn/fdi-listing-hurdles-lie-beyond-securities-law-157597.html">VIR, 28 July 2026</a>).',
+      ctaTitle: 'Considering a listing in Vietnam?',
+      ctaText: 'Talk to IRV about the investment commitments you need to review.',
+    },
+  },
+  {
+    date: '2026-12-31',
+    vi: {
+      slug: '7-van-de-truoc-khi-goi-von',
+      topic: 'Tái cấu trúc',
+      title: '7 vấn đề doanh nghiệp cần xử lý trước khi tiếp cận thị trường vốn',
+      desc: 'Danh mục tự kiểm tra bảy điểm về sở hữu, vốn góp, báo cáo tài chính, thuế, bên liên quan, tài sản và quản trị trước khi gặp nhà đầu tư.',
+      lead: 'Các vấn đề khó xử lý nhất khi gọi vốn hoặc IPO thường hình thành từ nhiều năm trước: một lần tăng vốn thiếu chứng từ, một tài sản đứng tên cá nhân hay một khoản vay nội bộ không có hợp đồng. Doanh nghiệp nên tự tìm ra chúng trước khi nhà đầu tư hỏi.',
+      ctaTitle: 'Doanh nghiệp muốn biết nên bắt đầu từ vấn đề nào?',
+      ctaText: 'Đặt lịch trao đổi với IRV về rà soát tài chính, pháp lý và quản trị trước khi gọi vốn.',
+    },
+    en: {
+      slug: '7-issues-before-raising-capital-vietnam',
+      topic: 'Restructuring',
+      title: '7 issues to resolve before you approach the capital market in Vietnam',
+      desc: 'A seven-point self-check on ownership, paid-in capital, financial statements, tax, related parties, assets and governance before you meet investors.',
+      lead: 'The hardest problems in a fundraising or IPO often began years earlier: a capital increase without full records, an asset held in someone’s personal name, or an intra-group loan with no contract. Find them before an investor asks.',
+      ctaTitle: 'Not sure which issue to tackle first?',
+      ctaText: 'Talk to IRV about a financial, legal and governance review before you raise capital.',
+    },
+  },
+  {
+    date: '2026-12-31',
+    vi: {
+      slug: 'cong-bo-thong-tin-doanh-nghiep-fdi',
+      topic: 'Quản trị công ty',
+      title: 'Công bố thông tin của công ty đại chúng: điều doanh nghiệp FDI cần chuẩn bị',
+      desc: 'Nghĩa vụ công bố thông tin của công ty đại chúng, các thời hạn chính và những điểm doanh nghiệp FDI cần chuẩn bị trước khi niêm yết.',
+      lead: 'Sau khi niêm yết, một doanh nghiệp FDI phải công bố báo cáo quý trong 20 ngày và nhiều sự kiện quan trọng trong 24 giờ, bằng cả tiếng Việt và tiếng Anh. Với doanh nghiệp quen báo cáo cho công ty mẹ, thay đổi lớn nhất là người đọc: từ một cổ đông thành cả thị trường.',
+      ctaTitle: 'Doanh nghiệp FDI muốn biết quy trình hiện tại còn thiếu gì?',
+      ctaText: 'Đặt lịch trao đổi với IRV về công bố thông tin và quan hệ nhà đầu tư.',
+    },
+    en: {
+      slug: 'public-company-disclosure-vietnam',
+      topic: 'Corporate governance',
+      title: 'Disclosure as a public company in Vietnam: what foreign-invested companies need to prepare',
+      desc: 'Disclosure duties of public companies in Vietnam, the main deadlines and what foreign-invested companies need to prepare before listing.',
+      lead: 'Once listed, a foreign-invested enterprise (FIE) must publish quarterly statements within 20 days and many significant events within 24 hours, in both Vietnamese and English. For a company used to reporting to its parent, the biggest change is the audience: from one shareholder to the whole market.',
+      ctaTitle: 'Want to know what your current process is missing?',
+      ctaText: 'Talk to IRV about disclosure and investor relations.',
+    },
+  },
+];

@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"irv","runtimeExecutable":"node","runtimeArgs":["src/serve.mjs"],"port":4173},{"name":"irv-release","runtimeExecutable":"node","runtimeArgs":["src/serve.mjs","dist"],"port":4174,"env":{"PORT":"4174"}}]}
